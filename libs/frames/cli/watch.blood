@@ -4,8 +4,7 @@
 /// Raw pictures in a pipe do not show that. So ffmpeg is asked to report the kind of every key frame, and of the first
 /// picture after it has set up its filters anew. Colours can change at key frames only; everything else makes ffmpeg
 /// set up its filters anew.
-namespace frames
-
+namespace frames.cli
 /// The filters that make the reports. The pictures themselves pass unchanged.
 pub const WATCH: str = "[0:v:0]split[a][b];[b]select=key+not(n),showinfo=checksum=0,nullsink;[a]"
 

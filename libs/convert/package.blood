@@ -4,7 +4,7 @@ Package {
     entry: "convert.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "aac", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "h264", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "h264enc", caps: [.Fs, .Stdio, .Env, .Scheduler] }

@@ -5,8 +5,8 @@ Package {
     entry: "titles.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
     deps: [
-        Dep { name: "subs", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "subs.film", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "subs", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "subs.film", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
     ]
 }

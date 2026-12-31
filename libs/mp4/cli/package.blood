@@ -3,8 +3,8 @@ Package {
     name: "mp4.cli"
     entry: "mp4.cli.main"
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4.disk", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "mp4.disk", caps: [.Scheduler, .Fs, .Stdio, .Env], allow_ffi: true }
     ]
     caps: [.Fs, .Stdio, .Env, .Scheduler]
 }

@@ -4,7 +4,7 @@ Package {
     entry: "nvidia.cli.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "hls", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "smear", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
     ]

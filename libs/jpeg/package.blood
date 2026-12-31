@@ -1,6 +1,5 @@
 /// JPEG pictures, read and written on all cores: baseline and progressive in, baseline with fitted Huffman tables out.
 Package {
     name: "jpeg"
-    entry: "jpeg.cli.main"
-    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    caps: [.Fs, .Stdio, .Scheduler]
 }

@@ -1,7 +1,6 @@
 /// Reads MP4 and MOV files and writes small ones, without decoding anything.
 Package {
     name: "mp4"
-    entry: "mp4.fuzz.main"
-    caps: [.Fs, .Stdio, .Env]
+    caps: [.Fs, .Stdio, .Scheduler]
     test_caps: [.Fs, .Stdio, .Env, .Scheduler]
 }

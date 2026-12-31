@@ -5,9 +5,10 @@ Package {
     deps: [
         Dep { name: "net", caps: [.Fs, .Net, .Stdio, .Env, .Clock, .Random, .Scheduler] }
         Dep { name: "net.tls", caps: [.Fs, .Net, .Stdio, .Env, .Clock, .Random, .Scheduler], allow_ffi: true }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "hls", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "thumbs", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "thumbs.cli", caps: [.Fs, .Stdio, .Env, .Scheduler] }
     ]
     caps: [.Fs, .Net, .Stdio, .Env, .Clock, .Random, .Scheduler, .Process]
 }

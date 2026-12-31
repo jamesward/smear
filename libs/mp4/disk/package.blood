@@ -1,7 +1,7 @@
 /// Calls of the Linux kernel for files that share blocks or get room inserted.
 Package {
     name: "mp4.disk"
-    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }]
-    caps: [.Fs, .Stdio, .Env]
+    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }]
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
     ffi: Ffi { symbols: ["ioctl", "fallocate", "lseek"] }
 }

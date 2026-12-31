@@ -2,6 +2,6 @@
 Package {
     name: "hls"
     entry: "hls.cli.main"
-    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }]
+    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }]
     caps: [.Fs, .Stdio, .Env, .Scheduler]
 }

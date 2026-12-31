@@ -41,7 +41,8 @@ pub struct Mixer {
 
 pub fn Mixer.new(w: u64) -> Mixer {
     let n = w + 32
-    let rounding = if std.os.host_cpu() is .Aarch64 { if w % 16 == 0 { Rounding.Half } else { Rounding.Table } } else { Rounding.Whole }
+    // The build target, not the machine: smear builds for Apple silicon on macOS and for x86-64 on Linux.
+    let rounding = if std.os.target() is .MacOs { if w % 16 == 0 { Rounding.Half } else { Rounding.Table } } else { Rounding.Whole }
     Mixer { rounding, r: Vec.filled(n, 0), g: Vec.filled(n, 0), b: Vec.filled(n, 0), luma: Vec.filled(n, 0),
             red: Vec.filled(n, 0), green: Vec.filled(n, 0), blue: Vec.filled(n, 0) }
 }

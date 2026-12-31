@@ -4,5 +4,5 @@ Package {
     version: "0.1.0"
     entry: "prores.cli.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
-    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }]
+    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }]
 }

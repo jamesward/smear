@@ -1,0 +1,15 @@
+/// The command of `thumbs`, a package of its own so that `thumbs` is a library that a program uses without starting
+/// anything: a fetched package may not wire `std.sys.Host`.
+Package {
+    name: "thumbs.cli"
+    version: "0.1.0"
+    entry: "thumbs.cli.main"
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    deps: [
+        Dep { name: "thumbs", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "h264", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "jpeg", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "frames", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+    ]
+}

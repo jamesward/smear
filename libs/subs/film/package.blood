@@ -1,11 +1,11 @@
 /// Subtitle tracks inside films: Matroska, WebM, MP4 and MOV.
 Package {
     name: "subs.film"
-    caps: [.Fs, .Stdio, .Env]
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
     test_caps: [.Fs, .Stdio, .Env, .Scheduler]
     deps: [
-        Dep { name: "subs", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "subs", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] }
     ]
 }

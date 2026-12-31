@@ -1,0 +1,8 @@
+/// The command `bbframes`: PNG files from the raw pictures that ffmpeg decodes. It is a package of its own because it
+/// starts ffmpeg, so that `frames` itself starts nothing and reads no environment.
+Package {
+    name: "frames.cli"
+    version: "0.1.0"
+    entry: "frames.cli.main"
+    deps: [Dep { name: "frames", caps: [.Scheduler] }]
+}

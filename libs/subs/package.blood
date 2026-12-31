@@ -1,6 +1,6 @@
 /// Subtitles: SubRip, WebVTT and ASS files, their character sets, and the forms they have inside films.
 Package {
     name: "subs"
-    caps: [.Fs, .Stdio, .Env]
-    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }]
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }]
 }

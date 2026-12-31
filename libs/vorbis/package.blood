@@ -4,10 +4,10 @@ Package {
     version: "0.1.0"
     entry: "vorbis.main"
     deps: [
-        Dep { name: "aac", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "opus", caps: [.Fs, .Stdio, .Env] },
+        Dep { name: "aac", caps: [.Scheduler, .Fs, .Stdio, .Env] },
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] },
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] },
+        Dep { name: "opus", caps: [.Scheduler, .Fs, .Stdio, .Env] },
         Dep { name: "resample", caps: [.Fs, .Stdio, .Env] },
     ]
 }

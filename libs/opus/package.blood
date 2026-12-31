@@ -5,9 +5,9 @@ Package {
     entry: "opus.main"
     deps: [
         Dep { name: "loud", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] },
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] },
         Dep { name: "mp3", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] },
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] },
         Dep { name: "resample", caps: [.Fs, .Stdio, .Env] },
     ]
 }

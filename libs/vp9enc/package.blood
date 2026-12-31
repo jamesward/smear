@@ -4,8 +4,8 @@ Package {
     entry: "vp9enc.cli.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
     deps: [
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         // The tables of the format, prediction, the inverse transforms and the filter; in the tests the decoder.
         Dep { name: "vp9", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         // Reading Y4M, and small steps with vectors.

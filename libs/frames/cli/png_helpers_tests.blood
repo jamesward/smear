@@ -1,0 +1,82 @@
+/// What the tests of the command share with those of `frames`: reading its PNG files back, and pictures to try.
+namespace frames.cli
+
+/// Reads a PNG file of this package back, by the text of the specification only.
+fn read_png(d: [u8], s: frames.Shape) -> Vec<u8> {
+    assert d[0..8] == b"\x89PNG\r\n\x1a\n"
+    let packed: Vec<u8> = []
+    let names: Vec<str> = []
+    let at: u64 = 8
+    while at < d.len() {
+        let n = be32(d, at)
+        let name = d[at + 4..at + 8]
+        assert std.hash.crc32(d[at + 4..at + 8 + n]).to_u64() == be32(d, at + 8 + n)
+        if name == b"IHDR" {
+            names.push("IHDR")
+            assert n == 13 && be32(d, at + 8) == s.w && be32(d, at + 12) == s.h
+            let kind: u8 = match s.format { .Gray => 0, .Rgb | .Rgb16 => 2, .Rgba => 6 }
+            assert d[at + 16..at + 21] == [if s.format == .Rgb16 { 16u8 } else { 8 }, kind, 0, 0, 0]
+        } else if name == b"IDAT" {
+            names.push("IDAT")
+            packed.push_bytes(d[at + 8..at + 8 + n])
+        } else {
+            assert name == b"IEND" && n == 0
+            names.push("IEND")
+        }
+        at += n + 12
+    }
+    assert at == d.len()
+    assert names[0] == "IHDR" && names[1] == "IDAT" && names[names.len() - 1] == "IEND"
+    // The zlib stream: two bytes, deflate, Adler-32.
+    assert packed[0] == 0x78 && (packed[0].to_u64() * 256 + packed[1].to_u64()) % 31 == 0
+    let row = s.row()
+    let lines = std.compress.deflate.inflate_raw(packed.view_of()[2..packed.len() - 4], s.bytes() + s.h) ?? []
+    assert lines.len() == s.bytes() + s.h
+    assert std.compress.deflate.adler32(lines).to_u64() == be32(packed, packed.len() - 4)
+    let bpp = s.format.bytes()
+    let out: Vec<u8> = Vec.filled(s.bytes(), 0)
+    for y in 0..s.h {
+        let kind = lines[y * (row + 1)]
+        assert kind <= 4
+        for x in 0..row {
+            let v = lines[y * (row + 1) + 1 + x].to_i32()
+            let a = if x >= bpp { out[y * row + x - bpp].to_i32() } else { 0 }
+            let b = if y > 0 { out[(y - 1) * row + x].to_i32() } else { 0 }
+            let c = if y > 0 && x >= bpp { out[(y - 1) * row + x - bpp].to_i32() } else { 0 }
+            let guess = if kind == 1 { a } else if kind == 2 { b } else if kind == 3 { (a + b) / 2 } else if kind == 4 { paeth_by_the_book(a, b, c) } else { 0 }
+            out[y * row + x] = ((v + guess) & 255).to_u8()
+        }
+    }
+    out
+}
+
+fn be32(d: [u8], at: u64) -> u64 { (d[at].to_u64() << 24) | (d[at + 1].to_u64() << 16) | (d[at + 2].to_u64() << 8) | d[at + 3].to_u64() }
+
+fn far_from(a: i32, b: i32) -> i32 { if a > b { a - b } else { b - a } }
+
+fn paeth_by_the_book(a: i32, b: i32, c: i32) -> i32 {
+    let p = a + b - c
+    let pa = far_from(p, a)
+    let pb = far_from(p, b)
+    let pc = far_from(p, c)
+    if pa <= pb && pa <= pc { a } else if pb <= pc { b } else { c }
+}
+
+fn picture(s: frames.Shape, kind: u64, seed: u64) -> Vec<u8> {
+    let r = seed * 2654435761 + 88172645463325252
+    let bpp = s.format.bytes()
+    let out: Vec<u8> = []
+    for y in 0..s.h {
+        for x in 0..s.w {
+            r = r ^ (r << 13)
+            r = r ^ (r >> 7)
+            r = r ^ (r << 17)
+            for c in 0..bpp {
+                let any = (r >> (8 * c)) & 255
+                let v = if kind == 0 { 17 * (c + 1) } else if kind == 1 { any } else if kind == 2 { (x * 3 + y * 2 + c * 40 + (any & 3)) & 255 } else if kind == 3 { ((x / 9) * 31 + (y / 5) * 77 + c * 5) & 255 } else if kind == 4 { if (x * 7 + y / 9 * 3) % 23 < 5 && y % 9 < 6 { 20 + ((x % 7) * y) % 60 } else { 245 } } else if kind == 5 { if (r >> 40) % 37 == 0 { any } else { 100 } } else if kind == 6 { (x % 5) * 50 + c } else if y * 2 < s.h { 0 } else { any }
+                out.push(v.to_u8())
+            }
+        }
+    }
+    out
+}

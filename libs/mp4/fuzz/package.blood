@@ -1,0 +1,11 @@
+/// The fuzzer of `mp4`, a package of its own so that `mp4` is a library that a program uses without starting
+/// anything: a fetched package may not wire `std.sys.Host`.
+Package {
+    name: "mp4.fuzz"
+    version: "0.1.0"
+    entry: "mp4.fuzz.main"
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    deps: [
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Scheduler] }
+    ]
+}

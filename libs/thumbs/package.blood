@@ -1,12 +1,11 @@
 /// Small pictures of a film: PNG or JPEG files or one contact sheet, from the nearest key frames, on all cores.
 Package {
     name: "thumbs"
-    entry: "thumbs.cli.main"
-    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    caps: [.Fs, .Scheduler, .Stdio]
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "h264", caps: [.Fs, .Stdio, .Env, .Scheduler] },
-        Dep { name: "jpeg", caps: [.Fs, .Stdio, .Env, .Scheduler] },
-        Dep { name: "frames", caps: [.Fs, .Stdio, .Env, .Scheduler] },
+        Dep { name: "mp4", caps: [.Stdio, .Fs, .Scheduler] },
+        Dep { name: "h264", caps: [.Stdio, .Fs, .Scheduler] },
+        Dep { name: "jpeg", caps: [.Stdio, .Fs, .Scheduler] },
+        Dep { name: "frames", caps: [.Fs, .Stdio, .Scheduler] },
     ]
 }

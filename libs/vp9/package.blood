@@ -3,5 +3,5 @@ Package {
     name: "vp9"
     entry: "vp9.cli.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
-    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }, Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] }]
+    deps: [Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }, Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] }]
 }

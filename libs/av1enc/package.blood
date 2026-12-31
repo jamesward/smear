@@ -4,7 +4,7 @@ Package {
     entry: "av1enc.cli.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler, .Process]
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         // Its tables, and in the tests the decoder.
         Dep { name: "av1", caps: [.Fs, .Stdio, .Env, .Scheduler] }
     ]

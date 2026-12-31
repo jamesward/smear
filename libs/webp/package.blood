@@ -3,5 +3,5 @@ Package {
     name: "webp"
     version: "0.1.0"
     entry: "webp.main"
-    deps: [Dep { name: "frames", caps: [.Fs, .Stdio, .Env] }]
+    deps: [Dep { name: "frames", caps: [.Scheduler, .Fs, .Stdio, .Env] }]
 }

@@ -1,0 +1,11 @@
+/// The command of `jpeg`, a package of its own so that `jpeg` is a library that a program uses without starting
+/// anything: a fetched package may not wire `std.sys.Host`.
+Package {
+    name: "jpeg.cli"
+    version: "0.1.0"
+    entry: "jpeg.cli.main"
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    deps: [
+        Dep { name: "jpeg", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+    ]
+}

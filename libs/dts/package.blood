@@ -4,8 +4,8 @@ Package {
     version: "0.1.0"
     entry: "dts.main"
     deps: [
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] },
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] },
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] },
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] },
         Dep { name: "resample", caps: [.Fs, .Stdio, .Env, .Scheduler] },
     ]
     caps: [.Fs, .Stdio, .Env, .Scheduler]

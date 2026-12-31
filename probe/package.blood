@@ -3,8 +3,8 @@ Package {
     name: "probe"
     entry: "probe.main"
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] }
         Dep { name: "av1", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         Dep { name: "dropin.system", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
     ]

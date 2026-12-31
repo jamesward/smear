@@ -3,62 +3,7 @@
 /// Every worker does the same: it takes the next picture from the input while it holds the lock of the input, then makes
 /// and writes the file on its own. So at most one picture per worker is in memory, and the files are the same for any
 /// number of workers.
-namespace frames
-
-pub struct Bad { why: str }
-
-/// The name of the files: the text before the number, how many digits it has at least, and the text after it.
-pub struct Name { before: str, digits: u64, after: str }
-
-/// Reads a name such as "out/%05d.png". "%%" stands for a percent sign.
-pub fn Name.parse(s: str) -> Name fails { Bad } {
-    let parts: [str; 2] = ["", ""]
-    let digits: Option<u64> = .None
-    let b = std.bytes.of_str(s)
-    let from: u64 = 0
-    let i: u64 = 0
-    while i < b.len() {
-        if b[i] != 37 {
-            i += 1
-            continue
-        }
-        let side = if digits is .Some(_) { 1u64 } else { 0u64 }
-        parts[side].push(s[from..i])
-        i += 1
-        if i < b.len() && b[i] == 37 {
-            parts[side].push("%")
-            i += 1
-            from = i
-            continue
-        }
-        let n: u64 = 0
-        let zeros = i < b.len() && b[i] == 48
-        while i < b.len() && b[i] >= 48 && b[i] <= 57 && n < 100 {
-            n = n * 10 + (b[i] - 48).to_u64()
-            i += 1
-        }
-        if i >= b.len() || b[i] != 100 || (n > 0 && !zeros) || n > 20 || digits is .Some(_) {
-            fail Bad { why: "the file name must have one number like %d or %05d in it, not '$s'" }
-        }
-        digits = .Some(n)
-        i += 1
-        from = i
-    }
-    let side = if digits is .Some(_) { 1u64 } else { 0u64 }
-    parts[side].push(s[from..b.len()])
-    if digits is .Some(n) { return Name { before: parts[0].clone(), digits: n, after: parts[1].clone() } }
-    fail Bad { why: "the file name needs a number like %05d, or all pictures would get the same name" }
-}
-
-pub fn Name.at(n: Name, i: u64) -> str {
-    let digits = "$i"
-    let s = n.before.clone()
-    for _ in digits.len..n.digits { s.push("0") }
-    s.push(digits)
-    s.push(n.after)
-    s
-}
-
+namespace frames.cli
 /// Where the pictures come from: standard input, a program that writes them to a pipe, or bytes that are there already.
 /// .Watched is ffmpeg with the filters of `WATCH`, which reports on its other pipe what the pictures are like.
 pub enum Source { Stdin, Child { child: std.sys.ReadPipeChild }, Watched { child: std.sys.IoChild, notes: Notes }, Memory }
@@ -123,7 +68,7 @@ priv fn give_up(move s: Source) needs { std.sys.Process } {
 }
 
 /// `planar` is set if the pictures are not in the format of the files but in YUV 4:2:0.
-pub struct Options { shape: Shape, planar: Option<Matrix>, level: Level, first: u64, name: Name, threads: u64 }
+pub struct Options { shape: frames.Shape, planar: Option<frames.Matrix>, level: frames.Level, first: u64, name: frames.Name, threads: u64 }
 
 /// `changed` says that the pictures of a .Watched source changed their kind on the way: the files are not to be trusted.
 pub struct Report { frames: u64, bytes: u64, changed: bool = false }
@@ -134,13 +79,13 @@ priv struct Feed { source: Source, next: u64, ended: bool, over: Vec<u8>, change
 priv const MEMORY: u64 = 1073741824
 
 /// Workers for pictures of this size: all that were asked for, unless their pictures and files would fill the memory.
-pub fn workers_for(threads: u64, s: Shape) -> u64 {
+pub fn workers_for(threads: u64, s: frames.Shape) -> u64 {
     let n = MEMORY / (s.bytes() * 2 + 4194304)
     if n >= threads { threads } else if n == 0 { 1 } else { n }
 }
 
 /// Reads the next picture to `into`. Returns its number, or nothing at the end of the input.
-priv fn Feed.take(mut f: Feed, size: u64, mut into: std.bytes.Bytes) -> Option<u64> needs { std.sys.Stdio, std.sys.Process } fails { std.sys.IoError, Bad } {
+priv fn Feed.take(mut f: Feed, size: u64, mut into: std.bytes.Bytes) -> Option<u64> needs { std.sys.Stdio, std.sys.Process } fails { std.sys.IoError, frames.Bad } {
     if f.ended { return .None }
     into.clear()
     let have = if f.over.len() < size { f.over.len() } else { size }
@@ -153,7 +98,7 @@ priv fn Feed.take(mut f: Feed, size: u64, mut into: std.bytes.Bytes) -> Option<u
         if got == 0 {
             f.ended = true
             if into.len() == 0 { return .None }
-            fail Bad { why: "the input ends in the middle of picture ${f.next + 1}: ${into.len()} of $size bytes are there" }
+            fail frames.Bad { why: "the input ends in the middle of picture ${f.next + 1}: ${into.len()} of $size bytes are there" }
         }
     }
     if into.len() > size {
@@ -170,9 +115,9 @@ priv fn Feed.take(mut f: Feed, size: u64, mut into: std.bytes.Bytes) -> Option<u
 }
 
 /// Writes one file under another name first, so that no half of a file is ever found under its own.
-priv fn save(path: str, bytes: [u8]) needs { std.sys.Fs } fails { Bad } {
+priv fn save(path: str, bytes: [u8]) needs { std.sys.Fs } fails { frames.Bad } {
     let part = "$path.part"
-    let fd = std.sys.Fs.open(part, .ReadWriteCreateTrunc) catch { std.sys.IoError { kind, .. } => fail Bad { why: "cannot create $part: ${kind.message()}" } }
+    let fd = std.sys.Fs.open(part, .ReadWriteCreateTrunc) catch { std.sys.IoError { kind, .. } => fail frames.Bad { why: "cannot create $part: ${kind.message()}" } }
     let wrote: Result<(), str> = try { .Ok(std.sys.Fs.write_all(fd, bytes)?) } catch { std.sys.IoError { kind, .. } => .Err("cannot write $path: ${kind.message()}") }
     let closed: Result<(), str> = try { .Ok(std.sys.Fs.close(move fd)?) } catch { std.sys.IoError { kind, .. } => .Err("cannot write $path: ${kind.message()}") }
     let named: Result<(), str> = if wrote is .Ok(_) && closed is .Ok(_) {
@@ -181,16 +126,16 @@ priv fn save(path: str, bytes: [u8]) needs { std.sys.Fs } fails { Bad } {
     for r in [wrote, closed, named] {
         if r is .Err(why) {
             std.sys.Fs.remove_os(std.path.OsPath.from_str(part)) ?? ()
-            fail Bad { why: why.clone() }
+            fail frames.Bad { why: why.clone() }
         }
     }
 }
 
 /// The next picture in `data`.
-priv fn Feed.point(mut f: Feed, size: u64, data: [u8]) -> Option<u64> fails { Bad } {
+priv fn Feed.point(mut f: Feed, size: u64, data: [u8]) -> Option<u64> fails { frames.Bad } {
     let at = f.next * size
     if at == data.len() { return .None }
-    if data.len() - at < size { fail Bad { why: "the input ends in the middle of picture ${f.next + 1}: ${data.len() - at} of $size bytes are there" } }
+    if data.len() - at < size { fail frames.Bad { why: "the input ends in the middle of picture ${f.next + 1}: ${data.len() - at} of $size bytes are there" } }
     f.next += 1
     .Some(f.next - 1)
 }
@@ -199,22 +144,22 @@ priv fn Feed.next_picture(mut f: Feed, size: u64, here: bool, data: [u8], mut bu
     try {
         .Ok(if here { f.point(size, data)? } else { f.take(size, mut buf)? })
     } catch {
-        Bad { why } => .Err(why)
+        frames.Bad { why } => .Err(why)
         std.sys.IoError { kind, .. } => .Err("cannot read the input: ${kind.message()}")
     }
 }
 
 /// Makes all files. The source is used up, also on failure; if it is a program, its end is waited for.
 /// `data` holds the pictures if the source is .Memory; `begun` is what was read from the source already.
-pub fn make_files(o: Options, move source: Source, data: [u8], begun: [u8]) -> Report needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.tasks.Tasks } fails { Bad } {
-    let size = if o.planar is .Some(_) { planar_bytes(o.shape.w, o.shape.h) } else { o.shape.bytes() }
+pub fn make_files(o: Options, move source: Source, data: [u8], begun: [u8]) -> Report needs { std.sys.Fs, std.sys.Stdio, std.sys.Process, std.tasks.Tasks } fails { frames.Bad } {
+    let size = if o.planar is .Some(_) { frames.planar_bytes(o.shape.w, o.shape.h) } else { o.shape.bytes() }
     let here = source is .Memory
     let over: Vec<u8> = []
     over.push_bytes(begun)
     let feed = std.sync.Mutex.new(Feed { source: move source, next: 0, ended: false, over: move over, changed: false, trouble: .None })
     let stop = std.sync.Atomic.new(false)
     let made = std.tasks.run_workers(workers_for(o.threads, o.shape)) { _ =>
-        let maker = Maker.new(o.shape, o.level)
+        let maker = frames.Maker.new(o.shape, o.level)
         let buf = std.bytes.Bytes.with_capacity(if here { 0 } else { size })
         let r = Report { frames: 0, bytes: 0 }
         while !stop.load(.Relaxed) {
@@ -228,7 +173,7 @@ pub fn make_files(o: Options, move source: Source, data: [u8], begun: [u8]) -> R
                     try {
                         save(o.name.at(o.first + i), png)?
                         .Ok(.Some(i))
-                    } catch { Bad { why } => .Err(why) }
+                    } catch { frames.Bad { why } => .Err(why) }
                 }
                 .Ok(.None) => .Ok(.None)
                 .Err(why) => .Err(why.clone())
@@ -258,19 +203,19 @@ pub fn make_files(o: Options, move source: Source, data: [u8], begun: [u8]) -> R
     if trouble is .Some(why) {
         // If the input ended too early because ffmpeg failed, that is what has to be said.
         if ended { let _ = finish(move source)? } else { give_up(move source) }
-        fail Bad { why: why.clone() }
+        fail frames.Bad { why: why.clone() }
     }
     total.changed = !finish(move source)?
-    if total.frames == 0 { fail Bad { why: "the input has no picture in it" } }
+    if total.frames == 0 { fail frames.Bad { why: "the input has no picture in it" } }
     total
 }
 
 /// Waits for the program at the other end, if there is one, and checks that it was content. Returns whether all pictures
 /// were of one kind; this is known only for a .Watched source and taken for granted otherwise.
-priv fn finish(move s: Source) -> bool needs { std.sys.Process, std.sys.Stdio } fails { Bad } {
+priv fn finish(move s: Source) -> bool needs { std.sys.Process, std.sys.Stdio } fails { frames.Bad } {
     match move s {
         .Child { child } => {
-            check_exit(std.sys.ReadPipeChild.close(move child) catch { std.sys.IoError { kind, .. } => fail Bad { why: "cannot wait for ffmpeg: ${kind.message()}" } })?
+            check_exit(std.sys.ReadPipeChild.close(move child) catch { std.sys.IoError { kind, .. } => fail frames.Bad { why: "cannot wait for ffmpeg: ${kind.message()}" } })?
             true
         }
         .Watched { child, notes } => {
@@ -279,7 +224,7 @@ priv fn finish(move s: Source) -> bool needs { std.sys.Process, std.sys.Stdio } 
                 if (child.read_stderr_some(mut b) ?? 0) == 0 { break }
                 notes.add(b.view_of())
             }
-            check_exit(std.sys.IoChild.close_exit(move child) catch { std.sys.IoError { kind, .. } => fail Bad { why: "cannot wait for ffmpeg: ${kind.message()}" } })?
+            check_exit(std.sys.IoChild.close_exit(move child) catch { std.sys.IoError { kind, .. } => fail frames.Bad { why: "cannot wait for ffmpeg: ${kind.message()}" } })?
             notes.steady()
         }
         .Stdin => true
@@ -287,10 +232,10 @@ priv fn finish(move s: Source) -> bool needs { std.sys.Process, std.sys.Stdio } 
     }
 }
 
-priv fn check_exit(exit: std.sys.Exit) fails { Bad } {
+priv fn check_exit(exit: std.sys.Exit) fails { frames.Bad } {
     match exit {
-        .Code { code } => if code != 0 { fail Bad { why: "ffmpeg failed with exit code $code" } }
-        .Signal { number } => fail Bad { why: "ffmpeg was ended by signal $number" }
+        .Code { code } => if code != 0 { fail frames.Bad { why: "ffmpeg failed with exit code $code" } }
+        .Signal { number } => fail frames.Bad { why: "ffmpeg was ended by signal $number" }
         .Unknown => ()
     }
 }

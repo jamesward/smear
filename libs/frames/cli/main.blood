@@ -1,5 +1,4 @@
-namespace frames
-
+namespace frames.cli
 const USAGE: str = """
     bbframes png IN.mp4 [options] -o DIR/%05d.png
     bbframes png --size WxH [options] - -o DIR/%05d.png
@@ -19,16 +18,16 @@ const USAGE: str = """
       --stats          print the number of pictures and bytes to standard error
     """
 
-priv struct Asked { input: str, size: Option<(u64, u64)>, format: Format, planar: Option<Matrix>, fps: str, level: Level, first: u64, name: str, threads: u64, stats: bool }
+priv struct Asked { input: str, size: Option<(u64, u64)>, format: frames.Format, planar: Option<frames.Matrix>, fps: str, level: frames.Level, first: u64, name: str, threads: u64, stats: bool }
 
-priv fn number(flag: str, v: str, lo: u64, hi: u64) -> u64 fails { Bad } {
-    let n = std.num.parse_u64(v) catch { _ => fail Bad { why: "$flag needs a whole number, not '$v'" } }
-    if n < lo || n > hi { fail Bad { why: "$flag must be from $lo to $hi" } }
+priv fn number(flag: str, v: str, lo: u64, hi: u64) -> u64 fails { frames.Bad } {
+    let n = std.num.parse_u64(v) catch { _ => fail frames.Bad { why: "$flag needs a whole number, not '$v'" } }
+    if n < lo || n > hi { fail frames.Bad { why: "$flag must be from $lo to $hi" } }
     n
 }
 
 /// Reads the command line after "png".
-priv fn read_flags(a: Vec<str>, width: u64) -> Asked fails { Bad } {
+priv fn read_flags(a: Vec<str>, width: u64) -> Asked fails { frames.Bad } {
     let q = Asked { input: "", size: .None, format: .Rgb, planar: .None, fps: "", level: .Fast, first: 1, name: "", threads: width, stats: false }
     let i: u64 = 1
     while i < a.len() {
@@ -39,50 +38,50 @@ priv fn read_flags(a: Vec<str>, width: u64) -> Asked fails { Bad } {
             continue
         }
         if f == "-" || !f.starts_with("-") {
-            if !q.input.is_empty() { fail Bad { why: "there can be one input only, not both '${q.input}' and '$f'" } }
-            if f.is_empty() { fail Bad { why: "the name of the input is empty" } }
+            if !q.input.is_empty() { fail frames.Bad { why: "there can be one input only, not both '${q.input}' and '$f'" } }
+            if f.is_empty() { fail frames.Bad { why: "the name of the input is empty" } }
             q.input = move f
             continue
         }
-        if i >= a.len() { fail Bad { why: "$f needs a value, or is not an option" } }
+        if i >= a.len() { fail frames.Bad { why: "$f needs a value, or is not an option" } }
         let v = a[i].clone()
         i += 1
         if f == "--size" {
             let p = v.split("x")
-            if p.len() != 2 { fail Bad { why: "--size must look like 1920x1080" } }
+            if p.len() != 2 { fail frames.Bad { why: "--size must look like 1920x1080" } }
             q.size = .Some((number(f, p[0], 1, 65535)?, number(f, p[1], 1, 65535)?))
         } else if f == "--format" {
             let p = v.split(":")
-            q.planar = if p.len() == 3 && p[0] == "yuv420p" { Matrix.named(p[1], p[2]) } else { .None }
-            q.format = if v == "rgb24" || q.planar is .Some(_) { .Rgb } else if v == "rgba" { .Rgba } else if v == "gray" { .Gray } else { fail Bad { why: "--format is rgb24, rgba, gray or yuv420p:SPACE:RANGE, not '$v'" } }
+            q.planar = if p.len() == 3 && p[0] == "yuv420p" { frames.Matrix.named(p[1], p[2]) } else { .None }
+            q.format = if v == "rgb24" || q.planar is .Some(_) { .Rgb } else if v == "rgba" { .Rgba } else if v == "gray" { .Gray } else { fail frames.Bad { why: "--format is rgb24, rgba, gray or yuv420p:SPACE:RANGE, not '$v'" } }
         } else if f == "--fps" {
             let p = v.split("/")
-            if p.len() > 2 { fail Bad { why: "--fps must look like 12 or 30000/1001" } }
+            if p.len() > 2 { fail frames.Bad { why: "--fps must look like 12 or 30000/1001" } }
             for x in p { let _ = number(f, x, 1, 1000000)? }
             q.fps = move v
         } else if f == "--start" {
             q.first = number(f, v, 0, 1000000000)?
         } else if f == "--level" {
-            q.level = if v == "fast" { .Fast } else if v == "small" { .Small } else { fail Bad { why: "--level is fast or small" } }
+            q.level = if v == "fast" { .Fast } else if v == "small" { .Small } else { fail frames.Bad { why: "--level is fast or small" } }
         } else if f == "--threads" {
             let n = number(f, v, 1, 4096)?
             q.threads = if n < width { n } else { width }
         } else if f == "-o" {
             q.name = move v
         } else {
-            fail Bad { why: "unknown option $f" }
+            fail frames.Bad { why: "unknown option $f" }
         }
     }
-    if q.input.is_empty() { fail Bad { why: "the input is missing: a video, or - with --size" } }
-    if q.name.is_empty() { fail Bad { why: "-o is missing" } }
-    if q.input == "-" && q.size is .None { fail Bad { why: "raw pictures from standard input need --size" } }
-    if q.size is .None && q.planar is .Some(_) { fail Bad { why: "--format yuv420p is for raw pictures only" } }
-    if q.size is .Some(_) && !q.fps.is_empty() { fail Bad { why: "--fps is for videos, not for raw pictures" } }
+    if q.input.is_empty() { fail frames.Bad { why: "the input is missing: a video, or - with --size" } }
+    if q.name.is_empty() { fail frames.Bad { why: "-o is missing" } }
+    if q.input == "-" && q.size is .None { fail frames.Bad { why: "raw pictures from standard input need --size" } }
+    if q.size is .None && q.planar is .Some(_) { fail frames.Bad { why: "--format yuv420p is for raw pictures only" } }
+    if q.size is .Some(_) && !q.fps.is_empty() { fail frames.Bad { why: "--fps is for videos, not for raw pictures" } }
     move q
 }
 
 /// Starts a program whose output comes to us through a pipe. Its messages go where ours go.
-priv fn start(args: Vec<str>) -> std.sys.ReadPipeChild needs { std.sys.Process } fails { Bad } {
+priv fn start(args: Vec<str>) -> std.sys.ReadPipeChild needs { std.sys.Process } fails { frames.Bad } {
     let raw: Vec<std.bytes.Bytes> = []
     for x in args {
         let b = std.bytes.Bytes.with_capacity(x.len)
@@ -92,7 +91,7 @@ priv fn start(args: Vec<str>) -> std.sys.ReadPipeChild needs { std.sys.Process }
     // `.Inherit` is what this function wants to see for the pipe that it makes itself.
     let how = std.sys.SpawnOptions { stdin: .Null, stdout: .Inherit, stderr: .Inherit, own_group: false, reset_sigpipe: true }
     std.sys.spawn_stdout_raw(std.sys.RawCommand.new(move raw), how) catch {
-        std.sys.IoError { kind, .. } => fail Bad { why: if kind == .NotFound { "${args[0]} was not found; it is needed to decode a video" } else { "cannot start ${args[0]}: ${kind.message()}" } }
+        std.sys.IoError { kind, .. } => fail frames.Bad { why: if kind == .NotFound { "${args[0]} was not found; it is needed to decode a video" } else { "cannot start ${args[0]}: ${kind.message()}" } }
     }
 }
 
@@ -100,7 +99,7 @@ priv fn start(args: Vec<str>) -> std.sys.ReadPipeChild needs { std.sys.Process }
 priv fn input_of(q: Asked) -> str { if q.input.contains("://") { q.input.clone() } else { "file:${q.input}" } }
 
 /// Starts ffmpeg on the video with `more` options for its output.
-priv fn start_ffmpeg(q: Asked, pixels: str, more: Vec<str>) -> std.sys.ReadPipeChild needs { std.sys.Process } fails { Bad } {
+priv fn start_ffmpeg(q: Asked, pixels: str, more: Vec<str>) -> std.sys.ReadPipeChild needs { std.sys.Process } fails { frames.Bad } {
     let args: Vec<str> = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-i", input_of(q), "-map", "0:v:0"]
     if !q.fps.is_empty() {
         args.push("-vf")
@@ -113,13 +112,13 @@ priv fn start_ffmpeg(q: Asked, pixels: str, more: Vec<str>) -> std.sys.ReadPipeC
 }
 
 /// Starts ffmpeg on the video for pictures in YUV 4:2:0, with reports about them.
-priv fn start_watched(q: Asked) -> std.sys.IoChild needs { std.sys.Process } fails { Bad } {
+priv fn start_watched(q: Asked) -> std.sys.IoChild needs { std.sys.Process } fails { frames.Bad } {
     let last = if q.fps.is_empty() { "null[o]" } else { "fps=${q.fps}[o]" }
     let args: Vec<str> = ["-hide_banner", "-nostats", "-loglevel", "level+info", "-nostdin", "-i", input_of(q), "-filter_complex", "$WATCH$last", "-map", "[o]", "-fps_mode", "passthrough", "-pix_fmt", "yuv420p", "-f", "rawvideo", "-"]
     let what = std.sys.Command { program: "ffmpeg", args: move args, cwd: "", stdout: .Capture, stderr: .Capture, timeout_ns: 0 }
     let how = std.sys.SpawnOptions { stdin: .Null, stdout: .Capture, stderr: .Capture, own_group: false, reset_sigpipe: true }
     std.sys.spawn_io(what, how) catch {
-        std.sys.IoError { kind, .. } => fail Bad { why: if kind == .NotFound { "ffmpeg was not found; it is needed to decode a video" } else { "cannot start ffmpeg: ${kind.message()}" } }
+        std.sys.IoError { kind, .. } => fail frames.Bad { why: if kind == .NotFound { "ffmpeg was not found; it is needed to decode a video" } else { "cannot start ffmpeg: ${kind.message()}" } }
     }
 }
 
@@ -136,36 +135,36 @@ priv struct First { w: u64, h: u64, px: Vec<u8> }
 
 /// The first picture, in the PAM format, which states the size. This way rotation, cropping and whatever else ffmpeg
 /// does are taken into account.
-priv fn first_picture(q: Asked, bytes: u64) -> First needs { std.sys.Process } fails { Bad } {
+priv fn first_picture(q: Asked, bytes: u64) -> First needs { std.sys.Process } fails { frames.Bad } {
     let child = start_ffmpeg(q, name_of(q.format), ["-frames:v", "1", "-c:v", "pam", "-f", "image2pipe"])?
     let all = std.bytes.Bytes.with_capacity(65536)
     read_from(mut child, 128, mut all)
     if all.len() < 128 {
         let _ = std.sys.ReadPipeChild.close(move child) ?? .Unknown
-        fail Bad { why: "ffmpeg found no picture in ${q.input}" }
+        fail frames.Bad { why: "ffmpeg found no picture in ${q.input}" }
     }
     let w = field(all.view_of()[0..128], b"WIDTH ")
     let h = field(all.view_of()[0..128], b"HEIGHT ")
     let start = after(all.view_of()[0..128], b"ENDHDR\n")
     if w > 0 && h > 0 && start > 0 && w <= 65535 && h <= 65535 { read_from(mut child, start + w * h * bytes, mut all) }
     std.sys.ReadPipeChild.abort(move child)
-    if w == 0 || h == 0 || w > 65535 || h > 65535 || all.len() != start + w * h * bytes { fail Bad { why: "ffmpeg did not send the first picture of ${q.input} as expected" } }
+    if w == 0 || h == 0 || w > 65535 || h > 65535 || all.len() != start + w * h * bytes { fail frames.Bad { why: "ffmpeg did not send the first picture of ${q.input} as expected" } }
     let px: Vec<u8> = []
     px.push_bytes(all.view_of()[start..all.len()])
     First { w, h, px: move px }
 }
 
-priv fn name_of(f: Format) -> str { match f { .Rgb => "rgb24", .Rgba => "rgba", .Gray => "gray", .Rgb16 => "rgb48be" } }
+priv fn name_of(f: frames.Format) -> str { match f { .Rgb => "rgb24", .Rgba => "rgba", .Gray => "gray", .Rgb16 => "rgb48be" } }
 
 /// Asks ffprobe for the format and the colours of the video; `matrix_of` reads the answer. Nothing if it cannot start.
 priv fn ask_ffprobe(q: Asked) -> Option<std.sys.ReadPipeChild> needs { std.sys.Process } {
     try {
         .Some(start(["ffprobe", "-v", "quiet", "-select_streams", "v:0", "-show_entries", "stream=pix_fmt,color_space,color_range", "-of", "default=nw=1", input_of(q)])?)
-    } catch { Bad { .. } => .None }
+    } catch { frames.Bad { .. } => .None }
 }
 
 /// The matrix of a video in YUV 4:2:0, or nothing for every other video.
-priv fn matrix_of(move asked: Option<std.sys.ReadPipeChild>) -> Option<Matrix> needs { std.sys.Process } {
+priv fn matrix_of(move asked: Option<std.sys.ReadPipeChild>) -> Option<frames.Matrix> needs { std.sys.Process } {
     let said = match move asked {
         .Some(child) => {
             let b = std.bytes.Bytes.with_capacity(4096)
@@ -183,12 +182,12 @@ priv fn matrix_of(move asked: Option<std.sys.ReadPipeChild>) -> Option<Matrix> n
         if line.starts_with("color_space=") { space = line[12..line.len].clone() }
         if line.starts_with("color_range=") { range = line[12..line.len].clone() }
     }
-    if planar { Matrix.named(space, range) } else { .None }
+    if planar { frames.Matrix.named(space, range) } else { .None }
 }
 
 /// Whether converting the first picture here gives the same as ffmpeg.
-priv fn agrees(f: First, planar: [u8], k: Matrix) -> bool {
-    let m = Mixer.new(f.w)
+priv fn agrees(f: First, planar: [u8], k: frames.Matrix) -> bool {
+    let m = frames.Mixer.new(f.w)
     let row: Vec<u8> = Vec.filled(f.w * 3 + 64, 0)
     let half = (f.w + 1) / 2
     for y in 0..f.h {
@@ -226,52 +225,52 @@ priv fn after(b: [u8], mark: [u8]) -> u64 {
 }
 
 /// Checks the folder before any work is done.
-priv fn check_folder(name: Name) needs { std.sys.Fs } fails { Bad } {
+priv fn check_folder(name: frames.Name) needs { std.sys.Fs } fails { frames.Bad } {
     let end = name.before.len
     while end > 0 && name.before.byte(end - 1) != 47 { end -= 1 }
     if end == 0 { return }
     let folder = name.before[0..end].clone()
-    let there = std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(folder)) catch { std.sys.IoError { kind, .. } => fail Bad { why: "cannot write to the folder $folder: ${kind.message()}" } }
-    if there.kind != .Dir { fail Bad { why: "$folder is not a folder" } }
+    let there = std.sys.Fs.stat_follow_os(std.path.OsPath.from_str(folder)) catch { std.sys.IoError { kind, .. } => fail frames.Bad { why: "cannot write to the folder $folder: ${kind.message()}" } }
+    if there.kind != .Dir { fail frames.Bad { why: "$folder is not a folder" } }
 }
 
-priv fn run(a: Vec<str>) needs { std.sys.Host, std.tasks.Tasks } fails { Bad } {
+priv fn run(a: Vec<str>) needs { std.sys.Host, std.tasks.Tasks } fails { frames.Bad } {
     let q = read_flags(a, std.tasks.Tasks.width())?
-    let name = Name.parse(q.name)?
+    let name = frames.Name.parse(q.name)?
     check_folder(name)?
     let r = if q.size is .Some(s) { raw(q, name, s)? } else { video(q, name)? }
     if q.stats { std.sys.Stdio.eprintln("pictures ${r.frames} bytes ${r.bytes}") }
 }
 
-priv fn options(q: Asked, name: Name, size: (u64, u64)) -> Options fails { Bad } {
-    let shape = Shape { w: size.0, h: size.1, format: q.format }
-    if shape.bytes() > MOST_BYTES { fail Bad { why: "pictures of ${size.0}x${size.1} are too large: at most $MOST_BYTES bytes each" } }
+priv fn options(q: Asked, name: frames.Name, size: (u64, u64)) -> Options fails { frames.Bad } {
+    let shape = frames.Shape { w: size.0, h: size.1, format: q.format }
+    if shape.bytes() > frames.MOST_BYTES { fail frames.Bad { why: "pictures of ${size.0}x${size.1} are too large: at most ${frames.MOST_BYTES} bytes each" } }
     Options { shape, planar: q.planar, level: q.level, first: q.first, name: name.clone(), threads: q.threads }
 }
 
-priv fn raw(q: Asked, name: Name, size: (u64, u64)) -> Report needs { std.sys.Host, std.tasks.Tasks } fails { Bad } {
+priv fn raw(q: Asked, name: frames.Name, size: (u64, u64)) -> Report needs { std.sys.Host, std.tasks.Tasks } fails { frames.Bad } {
     let o = options(q, name, size)?
     if q.input == "-" { return make_files(o, .Stdin, [], [])? }
-    let map = std.sys.Fs.mmap_ro_os(std.path.OsPath.from_str(q.input)) catch { std.sys.IoError { kind, .. } => fail Bad { why: "cannot read ${q.input}: ${kind.message()}" } }
-    let made: Result<Report, str> = try { .Ok(make_files(o, .Memory, map.view_of(), [])?) } catch { Bad { why } => .Err(why) }
+    let map = std.sys.Fs.mmap_ro_os(std.path.OsPath.from_str(q.input)) catch { std.sys.IoError { kind, .. } => fail frames.Bad { why: "cannot read ${q.input}: ${kind.message()}" } }
+    let made: Result<Report, str> = try { .Ok(make_files(o, .Memory, map.view_of(), [])?) } catch { frames.Bad { why } => .Err(why) }
     std.ReadMap.close(move map) ?? ()
     match made {
         .Ok(r) => r
-        .Err(why) => fail Bad { why: why.clone() }
+        .Err(why) => fail frames.Bad { why: why.clone() }
     }
 }
 
-priv fn video(q: Asked, name: Name) -> Report needs { std.sys.Host, std.tasks.Tasks } fails { Bad } {
+priv fn video(q: Asked, name: frames.Name) -> Report needs { std.sys.Host, std.tasks.Tasks } fails { frames.Bad } {
     if q.format != .Rgb {
         let child = start_ffmpeg(q, name_of(q.format), ["-f", "rawvideo"])?
         let known: Result<Options, str> = try {
             let f = first_picture(q, q.format.bytes())?
             .Ok(options(q, name, (f.w, f.h))?)
-        } catch { Bad { why } => .Err(why) }
+        } catch { frames.Bad { why } => .Err(why) }
         match move known {
             .Err(why) => {
                 std.sys.ReadPipeChild.abort(move child)
-                fail Bad { why }
+                fail frames.Bad { why }
             }
             .Ok(o) => { return make_files(o, .Child { child: move child }, [], [])? }
         }
@@ -285,21 +284,21 @@ priv fn video(q: Asked, name: Name) -> Report needs { std.sys.Host, std.tasks.Ta
         let f = first_picture(q, 3)?
         let o = options(q, name, (f.w, f.h))?
         .Ok((move f, move o))
-    } catch { Bad { why } => .Err(why) }
+    } catch { frames.Bad { why } => .Err(why) }
     match move known {
         .Err(why) => {
             std.sys.IoChild.abort(move child)
             if move asked is .Some(p) { std.sys.ReadPipeChild.abort(move p) }
-            fail Bad { why }
+            fail frames.Bad { why }
         }
         .Ok((f, o)) => {
             let matrix = matrix_of(move asked)
             // ffmpeg converts pictures of an odd height in another way; those are left to it.
-            let k: Option<Matrix> = if f.h & 1 == 0 { matrix } else { .None }
+            let k: Option<frames.Matrix> = if f.h & 1 == 0 { matrix } else { .None }
             let begun = std.bytes.Bytes.with_capacity(65536)
             let good = false
             if k is .Some(m) {
-                let size = planar_bytes(f.w, f.h)
+                let size = frames.planar_bytes(f.w, f.h)
                 while begun.len() < size && (child.read_stdout_some(mut begun) ?? 0) > 0 {}
                 good = begun.len() >= size && agrees(f, begun.view_of(), m)
             }
@@ -328,7 +327,7 @@ pub fn main() -> u8 {
             run(a)?
             0
         } catch {
-            Bad { why } => {
+            frames.Bad { why } => {
                 std.sys.Stdio.eprintln("bbframes: $why")
                 1
             }

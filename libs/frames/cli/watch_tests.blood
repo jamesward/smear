@@ -1,5 +1,4 @@
-namespace frames
-
+namespace frames.cli
 const FIRST: str = "[Parsed_showinfo_2 @ 0x5d60] [info] n:   0 pts:      0 fmt:yuv420p cl:left sar:1/1 s:640x360 i:P iskey:1 type:I "
 const COLOUR: str = "[Parsed_showinfo_2 @ 0x5d60] [info] color_range:tv color_space:bt709 color_primaries:bt709 color_trc:bt709"
 

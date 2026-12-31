@@ -1,0 +1,56 @@
+/// The names of numbered files, such as "out/%05d.png", and what goes wrong in this package.
+namespace frames
+
+pub struct Bad { why: str }
+
+/// The name of the files: the text before the number, how many digits it has at least, and the text after it.
+pub struct Name { before: str, digits: u64, after: str }
+
+/// Reads a name such as "out/%05d.png". "%%" stands for a percent sign.
+pub fn Name.parse(s: str) -> Name fails { Bad } {
+    let parts: [str; 2] = ["", ""]
+    let digits: Option<u64> = .None
+    let b = std.bytes.of_str(s)
+    let from: u64 = 0
+    let i: u64 = 0
+    while i < b.len() {
+        if b[i] != 37 {
+            i += 1
+            continue
+        }
+        let side = if digits is .Some(_) { 1u64 } else { 0u64 }
+        parts[side].push(s[from..i])
+        i += 1
+        if i < b.len() && b[i] == 37 {
+            parts[side].push("%")
+            i += 1
+            from = i
+            continue
+        }
+        let n: u64 = 0
+        let zeros = i < b.len() && b[i] == 48
+        while i < b.len() && b[i] >= 48 && b[i] <= 57 && n < 100 {
+            n = n * 10 + (b[i] - 48).to_u64()
+            i += 1
+        }
+        if i >= b.len() || b[i] != 100 || (n > 0 && !zeros) || n > 20 || digits is .Some(_) {
+            fail Bad { why: "the file name must have one number like %d or %05d in it, not '$s'" }
+        }
+        digits = .Some(n)
+        i += 1
+        from = i
+    }
+    let side = if digits is .Some(_) { 1u64 } else { 0u64 }
+    parts[side].push(s[from..b.len()])
+    if digits is .Some(n) { return Name { before: parts[0].clone(), digits: n, after: parts[1].clone() } }
+    fail Bad { why: "the file name needs a number like %05d, or all pictures would get the same name" }
+}
+
+pub fn Name.at(n: Name, i: u64) -> str {
+    let digits = "$i"
+    let s = n.before.clone()
+    for _ in digits.len..n.digits { s.push("0") }
+    s.push(digits)
+    s.push(n.after)
+    s
+}

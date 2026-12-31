@@ -7,8 +7,8 @@ Package {
         Dep { name: "dropin.system", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
         Dep { name: "net", caps: [.Fs, .Net, .Stdio, .Env, .Clock, .Random, .Scheduler] }
         Dep { name: "net.tls", caps: [.Fs, .Net, .Stdio, .Env, .Clock, .Random, .Scheduler], allow_ffi: true }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4.disk", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "mp4.disk", caps: [.Scheduler, .Fs, .Stdio, .Env], allow_ffi: true }
     ]
     caps: [.Fs, .Net, .Stdio, .Env, .Clock, .Random, .Scheduler, .Process]
 }

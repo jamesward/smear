@@ -1,0 +1,12 @@
+/// The fuzzer of `h264`, a package of its own so that `h264` is a library that a program uses without starting
+/// anything: a fetched package may not wire `std.sys.Host`.
+Package {
+    name: "h264.fuzz"
+    version: "0.1.0"
+    entry: "h264.fuzz.main"
+    caps: [.Fs, .Stdio, .Env, .Scheduler]
+    deps: [
+        Dep { name: "h264", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+    ]
+}

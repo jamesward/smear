@@ -182,6 +182,9 @@ pub fn Picture.rows(mut p: Picture, d: [u8], mut out: Output) -> bool fails { Ba
 }
 
 /// Whether parts of the picture can be read alone: it has restart markers and is read a few rows at a time.
+/// The next row of pixels that `rows` makes.
+pub fn Picture.next_row(p: Picture) -> u64 { p.y }
+
 pub fn Picture.divides(p: Picture) -> bool { !p.whole && !p.h.progressive && p.s.restart > 0 && p.h.units_down > 1 }
 
 /// Where each restart interval begins. Fails if markers are missing or out of order.

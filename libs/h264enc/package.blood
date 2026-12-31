@@ -4,8 +4,11 @@ Package {
     entry: "h264enc.cli.main"
     caps: [.Fs, .Stdio, .Env, .Scheduler]
     deps: [
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
         // Its tables, and in the tests the decoder.
         Dep { name: "h264", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+    ]
+    test_deps: [
+        Dep { name: "h264.cli", caps: [.Fs, .Stdio, .Env, .Scheduler] }
     ]
 }

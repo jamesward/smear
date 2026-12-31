@@ -3,11 +3,11 @@ Package {
     name: "subs.cli"
     entry: "subs.cli.main"
     deps: [
-        Dep { name: "subs", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "subs.film", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4.disk", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
+        Dep { name: "subs", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "subs.film", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4.disk", caps: [.Scheduler, .Fs, .Stdio, .Env], allow_ffi: true }
     ]
     caps: [.Fs, .Stdio, .Env, .Scheduler]
     test_caps: [.Fs, .Stdio, .Env, .Scheduler]

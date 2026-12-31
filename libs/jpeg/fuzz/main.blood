@@ -126,7 +126,7 @@ priv fn read_divided(d: [u8], parts: u64) -> Result_of fails { jpeg.Bad } {
         p.go(d, starts, p.h.units_down * i / parts)
         let end = p.edge(p.h.units_down * (i + 1) / parts)
         let out = jpeg.Output.new()
-        while p.y < end { let _ = p.rows(d, mut out)? }
+        while p.next_row() < end { let _ = p.rows(d, mut out)? }
         r.bytes += out.used
         r.sum = mixed(r.sum, out.view())
     }

@@ -3,11 +3,11 @@ Package {
     name: "mkv.cli"
     entry: "mkv.cli.main"
     deps: [
-        Dep { name: "aac", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mkv", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "vorbis", caps: [.Fs, .Stdio, .Env] }
-        Dep { name: "mp4.disk", caps: [.Fs, .Stdio, .Env], allow_ffi: true }
+        Dep { name: "aac", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mkv", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4", caps: [.Fs, .Stdio, .Env, .Scheduler] }
+        Dep { name: "vorbis", caps: [.Scheduler, .Fs, .Stdio, .Env] }
+        Dep { name: "mp4.disk", caps: [.Scheduler, .Fs, .Stdio, .Env], allow_ffi: true }
     ]
     caps: [.Fs, .Stdio, .Env, .Scheduler]
 }
